@@ -1,8 +1,8 @@
 [Unit]
-Description=Plex weekly update
+Description=Plex daily update
 
 [Timer]
-OnCalendar=Mon *-*-* 13:00:00
+OnCalendar=*-*-* 15:00:00
 RandomizedDelaySec=1h
 Persistent=true
 
