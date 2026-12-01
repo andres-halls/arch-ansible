@@ -1,5 +1,5 @@
 ---
-frigate_version: '0.17.2'
+frigate_version: '0.18.3'
 frigate_shm_size: '2G'
 frigate_tmp_size: '2G'
 frigate_host_name: 'frigate'
