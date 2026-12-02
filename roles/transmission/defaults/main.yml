@@ -1,11 +1,6 @@
 ---
 transmission_config_dir: "/srv/transmission/config"
-transmission_downloads_dir: >-
-  {% if install_plex %}
-    {{ plex_data_dir }}/transmission
-  {% else %}
-    /srv/transmission/downloads
-  {% endif %}
+transmission_downloads_dir: "{{ plex_media_dir if install_plex | bool else '/srv/transmission/downloads' }}"
 transmission_watch_dir: "/srv/transmission/watch"
 transmission_host_name: "transmission"
 transmission_ip_whitelist: ""
