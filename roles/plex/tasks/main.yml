@@ -1,25 +1,34 @@
 ---
 - name: Check if plex user exists
-  getent: database=passwd key=plex fail_key=no
+  ansible.builtin.getent:
+    database: passwd
+    key: plex
+    fail_key: false
 
 - name: Create plex user
-  user: name=plex shell=/sbin/nologin
-  when: not getent_passwd.plex and plex_media_dir is match('/home/plex')
+  ansible.builtin.user:
+    name: plex
+    shell: /sbin/nologin
+  when: not getent_passwd.plex and plex_data_dir is match("/home/plex")
 
 - name: Ensure plex directory structure exists
-  file: dest="{{ item }}" recurse=yes state=directory
+  ansible.builtin.file:
+    dest: "{{ item }}"
+    recurse: true
+    state: directory
   with_items:
     - "{{ plex_config_dir }}"
     - "{{ plex_transcode_dir }}"
+    - "{{ plex_data_dir }}"
     - "{{ plex_media_dir }}"
     - "{{ plex_logs_dir }}"
 
 - name: Pull latest Plex Media Server image and run docker container
-  docker_container:
+  community.docker.docker_container:
     name: plex
-    image: 'plexinc/pms-docker:plexpass'
-    pull: yes
-    recreate: yes
+    image: "plexinc/pms-docker:plexpass"
+    pull: true
+    recreate: true
     restart_policy: always
     hostname: "{{ plex_host_name }}"
     published_ports: "{{ plex_ports }}"
@@ -34,14 +43,14 @@
       PLEX_GID: "{% if plex_gid != '' %}{{ plex_gid }}{% elif getent_passwd.plex %}{{ getent_passwd.plex[2] }}{% endif %}"
 
 - name: Install Tautulli
-  include_tasks: tautulli.yml
+  ansible.builtin.include_tasks: tautulli.yml
   when: plex_tautulli
 
 - name: Deploy plex nginx vhost
-  include_tasks: deploy_nginx_vhost.yml
+  ansible.builtin.include_tasks: deploy_nginx_vhost.yml
   vars:
     host_name: "{{ plex_host_name }}"
-    http_port: '32400'
+    http_port: "32400"
     logs_dir: "{{ plex_logs_dir }}"
     ssl: "{{ plex_ssl_enabled }}"
     server_block_ending: |
@@ -54,14 +63,19 @@
   when: plex_nginx_proxy
 
 - name: Deploy plex update systemd timer
-  copy: src="{{ item }}" dest="/etc/systemd/system/{{ item }}"
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
   with_items:
-    - 'plex-update.service'
-    - 'plex-update.timer'
+    - "plex-update.service"
+    - "plex-update.timer"
   notify:
     - reload systemd
 
-- meta: flush_handlers
+- ansible.builtin.meta: flush_handlers
 
 - name: Enable and start plex-update.timer
-  service: name='plex-update.timer' enabled=yes state=started
+  ansible.builtin.service:
+    name: "plex-update.timer"
+    enabled: true
+    state: started

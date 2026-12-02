@@ -14,7 +14,7 @@ tasks:
       port: 9091
       path: /downloads/tv_shows/{{ '{{' }}series_name{{ '}}' }}/Season {{ '{{' }}series_season{{ '}}' }}
       add_paused: no
-      {% if transmission_web_user != '' %}
+      {% if transmission_web_user != "" %}
       username: {{ transmission_web_user }}
       password: {{ transmission_web_passwd }}
       {% endif %}
