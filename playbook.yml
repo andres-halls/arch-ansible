@@ -196,15 +196,6 @@
       tags: always
       when: install_ray
 
-    - name: Install Sonarr
-      ansible.builtin.include_role:
-        name: sonarr
-        apply:
-          become: yes
-          tags: [sonarr, docker]
-      tags: always
-      when: install_sonarr
-
     - name: Install Organizr
       ansible.builtin.include_role:
         name: organizr
