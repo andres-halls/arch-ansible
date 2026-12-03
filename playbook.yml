@@ -2,7 +2,7 @@
 ---
 - hosts: all
   tasks:
-    - name: Arch Setup
+    - name: Arch setup
       ansible.builtin.include_role:
         name: arch_setup
         apply:
@@ -106,7 +106,7 @@
       tags: always
       when: install_letsencrypt
 
-    - name: Install redis
+    - name: Install Redis
       ansible.builtin.include_role:
         name: redis
         apply:
@@ -115,7 +115,7 @@
       tags: always
       when: install_redis
 
-    - name: Install mongodb
+    - name: Install MongoDB
       ansible.builtin.include_role:
         name: mongodb
         apply:
@@ -142,7 +142,7 @@
       tags: always
       when: install_docker
 
-    - name: Install gitlab
+    - name: Install Gitlab
       ansible.builtin.include_role:
         name: gitlab
         apply:
@@ -151,7 +151,7 @@
       tags: always
       when: install_gitlab
 
-    - name: Install naemon
+    - name: Install Naemon
       ansible.builtin.include_role:
         name: naemon
         apply:
@@ -160,7 +160,7 @@
       tags: always
       when: install_naemon
 
-    - name: Install plex
+    - name: Install Plex
       ansible.builtin.include_role:
         name: plex
         apply:
@@ -169,7 +169,7 @@
       tags: always
       when: install_plex
 
-    - name: Install transmission
+    - name: Install Transmission
       ansible.builtin.include_role:
         name: transmission
         apply:
@@ -178,7 +178,7 @@
       tags: always
       when: install_transmission
 
-    - name: Install flexget
+    - name: Install Flexget
       ansible.builtin.include_role:
         name: flexget
         apply:
@@ -187,7 +187,7 @@
       tags: always
       when: install_flexget
 
-    - name: Install ray
+    - name: Install Ray
       ansible.builtin.include_role:
         name: ray
         apply:
@@ -196,7 +196,16 @@
       tags: always
       when: install_ray
 
-    - name: Install organizr
+    - name: Install Sonarr
+      ansible.builtin.include_role:
+        name: sonarr
+        apply:
+          become: yes
+          tags: [sonarr, docker]
+      tags: always
+      when: install_sonarr
+
+    - name: Install Organizr
       ansible.builtin.include_role:
         name: organizr
         apply:
@@ -205,7 +214,7 @@
       tags: always
       when: install_organizr
 
-    - name: Install ghost
+    - name: Install Ghost
       ansible.builtin.include_role:
         name: ghost
         apply:
@@ -214,7 +223,7 @@
       tags: always
       when: install_ghost
 
-    - name: Install couchdb
+    - name: Install CouchDB
       ansible.builtin.include_role:
         name: couchdb
         apply:
@@ -223,7 +232,7 @@
       tags: always
       when: install_couchdb
 
-    - name: Install frigate
+    - name: Install Frigate
       ansible.builtin.include_role:
         name: frigate
         apply:
@@ -241,7 +250,7 @@
       tags: always
       when: install_homeassistant
 
-    - name: Install neolink
+    - name: Install Neolink
       ansible.builtin.include_role:
         name: neolink
         apply:
@@ -250,7 +259,7 @@
       tags: always
       when: install_neolink
 
-    - name: Install unsloth
+    - name: Install Unsloth
       ansible.builtin.include_role:
         name: unsloth
         apply:
