@@ -1,0 +1,74 @@
+---
+- name: Get plex user UID and GID
+  ansible.builtin.getent:
+    database: passwd
+    key: plex
+    fail_key: false
+  when: install_plex
+
+- name: Ensure Ray directory structure exists
+  ansible.builtin.file:
+    dest: "{{ item }}"
+    recurse: true
+    state: directory
+  with_items:
+    - "{{ ray_config_dir }}"
+    - "{{ ray_models_dir }}"
+    - "{{ ray_data_dir }}"
+    - "{{ ray_out_dir }}"
+    - "{{ ray_media_dir }}"
+
+- name: Pull latest Ray image and run docker container
+  community.docker.docker_container:
+    name: ray
+    image: 'techspecs/ray:cpu'
+    pull: true
+    recreate: true
+    restart_policy: always
+    hostname: "{{ ray_host_name }}"
+    published_ports:
+      - "8787:8787"
+    volumes:
+      - "{{ ray_config_dir }}:/config"
+      - "{{ ray_models_dir }}:/models"
+      - "{{ ray_data_dir }}:/data"
+      - "{{ ray_out_dir }}:/out"
+      - "{{ ray_media_dir }}:/media"
+    env:
+      PUID: >-
+        {% if install_plex %}
+          {% if plex_uid != '' %}
+            {{ plex_uid }}
+          {% elif ansible_facts.getent_passwd.plex %}
+            {{ ansible_facts.getent_passwd.plex[1] }}
+          {% endif %}
+        {% else %}
+          {{ ray_uid }}
+        {% endif %}
+      PGID: >-
+        {% if install_plex %}
+          {% if plex_gid != '' %}
+            {{ plex_gid }}
+          {% elif ansible_facts.getent_passwd.plex %}
+            {{ ansible_facts.getent_passwd.plex[2] }}
+          {% endif %}
+        {% else %}
+          {{ ray_gid }}
+        {% endif %}
+
+- name: Deploy Ray nginx vhost
+  ansible.builtin.include_tasks: deploy_nginx_vhost.yml
+  vars:
+    host_name: "{{ ray_host_name }}"
+    http_port: '8787'
+    logs_dir: "{{ ray_nginx_logs_dir }}"
+    ssl: "{{ ray_nginx_ssl }}"
+    server_block_beginning: |
+      {% if ray_nginx_ip_auth %}
+          include snippets/ip_auth.conf;
+      {% endif %}
+    location_block_beginning: |
+      {% if ray_nginx_ip_auth %}
+              include snippets/ip_auth_check.conf;
+      {% endif %}
+  when: ray_nginx_proxy

@@ -1,0 +1,6 @@
+---
+dependencies:
+  - { role: docker }
+  - { role: nginx, when: ray_nginx_proxy }
+  - { role: letsencrypt, when: ray_nginx_proxy and ray_ssl_enabled }
+  - { role: plex, when: install_plex }

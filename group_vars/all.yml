@@ -26,6 +26,7 @@ install_naemon: no
 install_plex: no
 install_transmission: no
 install_flexget: no
+install_ray: no
 install_organizr: no
 install_ghost: no
 install_couchdb: no

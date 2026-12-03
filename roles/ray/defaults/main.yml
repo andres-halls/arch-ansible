@@ -1,0 +1,14 @@
+---
+ray_config_dir: "/srv/ray/config"
+ray_models_dir: "/srv/ray/models"
+ray_data_dir: "/srv/ray/data"
+ray_out_dir: "{{ [plex_media_dir, 'ray_out'] | path_join if install_plex else '/srv/ray/out' }}"
+ray_media_dir: "{{ plex_media_dir if install_plex else '/srv/ray/media' }}"
+ray_host_name: "ray"
+ray_uid: ""
+ray_gid: ""
+
+ray_nginx_proxy: true
+ray_nginx_ssl: true
+ray_nginx_logs_dir: '/srv/ray/nginx-logs'
+ray_nginx_ip_auth: false

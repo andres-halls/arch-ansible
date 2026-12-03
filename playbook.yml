@@ -187,6 +187,15 @@
       tags: always
       when: install_flexget
 
+    - name: Install ray
+      ansible.builtin.include_role:
+        name: ray
+        apply:
+          become: yes
+          tags: [ray, docker]
+      tags: always
+      when: install_ray
+
     - name: Install organizr
       ansible.builtin.include_role:
         name: organizr
