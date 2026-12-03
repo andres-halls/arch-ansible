@@ -109,3 +109,25 @@
   community.docker.docker_container:
     name: transmission
     state: started
+
+- name: Deploy transmission update systemd service
+  ansible.builtin.template:
+    src: transmission-update.service.j2
+    dest: /etc/systemd/system/transmission-update.service
+  notify:
+    - reload systemd
+
+- name: Deploy transmission update systemd timer
+  ansible.builtin.copy:
+    src: transmission-update.timer
+    dest: /etc/systemd/system/transmission-update.timer
+  notify:
+    - reload systemd
+
+- ansible.builtin.meta: flush_handlers
+
+- name: Enable and start transmission-update.timer
+  ansible.builtin.service:
+    name: transmission-update.timer
+    enabled: true
+    state: started
