@@ -1,15 +1,15 @@
 ---
-- name: Check if plex user exists
-  ansible.builtin.getent:
-    database: passwd
-    key: plex
-    fail_key: false
-
 - name: Create plex user
   ansible.builtin.user:
     name: plex
     shell: /sbin/nologin
-  when: not getent_passwd.plex and plex_data_dir is match("/home/plex")
+  when: plex_data_dir is match("/home/plex")
+
+- name: Get plex user UID and GID
+  ansible.builtin.getent:
+    database: passwd
+    key: plex
+    fail_key: false
 
 - name: Ensure plex directory structure exists
   ansible.builtin.file:
@@ -39,8 +39,22 @@
     env:
       TZ: "{{ plex_time_zone }}"
       ADVERTISE_IP: "{{ plex_advertise_ip }}"
-      PLEX_UID: "{% if plex_uid != '' %}{{ plex_uid }}{% elif getent_passwd.plex %}{{ getent_passwd.plex[1] }}{% endif %}"
-      PLEX_GID: "{% if plex_gid != '' %}{{ plex_gid }}{% elif getent_passwd.plex %}{{ getent_passwd.plex[2] }}{% endif %}"
+      PLEX_UID: >-
+        {% if plex_uid != '' %}
+          {{ plex_uid }}
+        {% elif ansible_facts.getent_passwd.plex %}
+          {{ ansible_facts.getent_passwd.plex[1] }}
+        {% else %}
+          {{ omit }}
+        {% endif %}
+      PLEX_GID: >-
+        {% if plex_gid != '' %}
+          {{ plex_gid }}
+        {% elif ansible_facts.getent_passwd.plex %}
+          {{ ansible_facts.getent_passwd.plex[2] }}
+        {% else %}
+          {{ omit }}
+        {% endif %}
 
 - name: Install Tautulli
   ansible.builtin.include_tasks: tautulli.yml

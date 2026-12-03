@@ -1,5 +1,5 @@
 ---
-- name: Check if plex user exists
+- name: Get plex user UID and GID
   ansible.builtin.getent:
     database: passwd
     key: plex
@@ -40,8 +40,8 @@
         {% if install_plex %}
           {% if plex_uid != '' %}
             {{ plex_uid }}
-          {% elif getent_passwd.plex %}
-            {{ getent_passwd.plex[1] }}
+          {% elif ansible_facts.getent_passwd.plex %}
+            {{ ansible_facts.getent_passwd.plex[1] }}
           {% endif %}
         {% else %}
           {{ transmission_uid }}
@@ -50,8 +50,8 @@
         {% if install_plex %}
           {% if plex_gid != '' %}
             {{ plex_gid }}
-          {% elif getent_passwd.plex %}
-            {{ getent_passwd.plex[2] }}
+          {% elif ansible_facts.getent_passwd.plex %}
+            {{ ansible_facts.getent_passwd.plex[2] }}
           {% endif %}
         {% else %}
           {{ transmission_gid }}
