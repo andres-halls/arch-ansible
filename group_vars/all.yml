@@ -1,4 +1,7 @@
 ---
+playbook_path: /home/user/arch-ansible
+vault_pass_path: /home/user/.ansible/vault_pass
+
 aur_user: aur_builder
 aur_sudo_setup: yes
 arch_setup: yes

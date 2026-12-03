@@ -1,5 +1,5 @@
 ---
-- name: Ensure Tautulli directory exists
+- name: Ensure tautulli directory exists
   ansible.builtin.file:
     dest: "{{ plex_tautulli_config_dir }}"
     recurse: true
@@ -22,3 +22,25 @@
       TZ: "{{ plex_time_zone }}"
       PUID: "0"
       PGID: "0"
+
+- name: Deploy tautulli update systemd service
+  ansible.builtin.template:
+    src: tautulli-update.service.j2
+    dest: /etc/systemd/system/tautulli-update.service
+  notify:
+    - reload systemd
+
+- name: Deploy tautulli update systemd timer
+  ansible.builtin.copy:
+    src: tautulli-update.timer
+    dest: /etc/systemd/system/tautulli-update.timer
+  notify:
+    - reload systemd
+
+- ansible.builtin.meta: flush_handlers
+
+- name: Enable and start tautulli-update.timer
+  ansible.builtin.service:
+    name: tautulli-update.timer
+    enabled: true
+    state: started

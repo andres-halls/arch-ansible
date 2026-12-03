@@ -1,0 +1,10 @@
+[Unit]
+Description=Tautulli update
+
+[Service]
+Type=oneshot
+Environment="ANSIBLE_BECOME_ASK_PASS=false"
+Environment="ANSIBLE_ASK_VAULT_PASS=false"
+Environment="ANSIBLE_VAULT_PASSWORD_FILE={{ vault_pass_path }}"
+WorkingDirectory={{ playbook_path }}
+ExecStart=/usr/bin/ansible-playbook -t plex,tautulli playbook.yml
