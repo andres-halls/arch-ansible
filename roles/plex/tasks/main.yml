@@ -3,13 +3,14 @@
   ansible.builtin.user:
     name: plex
     shell: /sbin/nologin
-  when: plex_data_dir is match("/home/plex")
+  when: "tautulli" not in ansible_run_tags and plex_data_dir is match("/home/plex")
 
 - name: Get plex user UID and GID
   ansible.builtin.getent:
     database: passwd
     key: plex
     fail_key: false
+  when: "tautulli" not in ansible_run_tags
 
 - name: Ensure plex directory structure exists
   ansible.builtin.file:
@@ -22,6 +23,7 @@
     - "{{ plex_data_dir }}"
     - "{{ plex_media_dir }}"
     - "{{ plex_logs_dir }}"
+  when: "tautulli" not in ansible_run_tags
 
 - name: Pull latest Plex Media Server image and run docker container
   community.docker.docker_container:
@@ -55,6 +57,7 @@
         {% else %}
           {{ omit }}
         {% endif %}
+  when: "tautulli" not in ansible_run_tags
 
 - name: Install Tautulli
   ansible.builtin.include_tasks: tautulli.yml
@@ -85,11 +88,14 @@
     - "plex-update.timer"
   notify:
     - reload systemd
+  when: "tautulli" not in ansible_run_tags
 
 - ansible.builtin.meta: flush_handlers
+  when: "tautulli" not in ansible_run_tags
 
 - name: Enable and start plex-update.timer
   ansible.builtin.service:
     name: "plex-update.timer"
     enabled: true
     state: started
+  when: "tautulli" not in ansible_run_tags
