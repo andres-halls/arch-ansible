@@ -18,6 +18,12 @@
     - "{{ ray_out_dir }}"
     - "{{ ray_media_dir }}"
 
+- name: Ensure Ray nginx logs directory exists
+  ansible.builtin.file:
+    path: "{{ ray_nginx_logs_dir }}"
+    state: directory
+  when: ray_nginx_proxy
+
 - name: Pull latest Ray image and run docker container
   community.docker.docker_container:
     name: ray
