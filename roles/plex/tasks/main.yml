@@ -41,22 +41,8 @@
     env:
       TZ: "{{ plex_time_zone }}"
       ADVERTISE_IP: "{{ plex_advertise_ip }}"
-      PLEX_UID: >-
-        {% if plex_uid != '' %}
-          {{ plex_uid }}
-        {% elif ansible_facts.getent_passwd.plex %}
-          {{ ansible_facts.getent_passwd.plex[1] }}
-        {% else %}
-          {{ omit }}
-        {% endif %}
-      PLEX_GID: >-
-        {% if plex_gid != '' %}
-          {{ plex_gid }}
-        {% elif ansible_facts.getent_passwd.plex %}
-          {{ ansible_facts.getent_passwd.plex[2] }}
-        {% else %}
-          {{ omit }}
-        {% endif %}
+      PLEX_UID: "{{ plex_uid | default(ansible_facts.getent_passwd.plex[1] | default(''), true) }}"
+      PLEX_GID: "{{ plex_gid | default(ansible_facts.getent_passwd.plex[2] | default(''), true) }}"
   when: "'tautulli' not in ansible_run_tags"
 
 - name: Install Tautulli

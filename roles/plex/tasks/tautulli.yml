@@ -20,8 +20,8 @@
       - "{{ plex_config_dir }}/Library/Application Support/Plex Media Server/Logs:/logs:ro"
     env:
       TZ: "{{ plex_time_zone }}"
-      PUID: "0"
-      PGID: "0"
+      PUID: "1000"
+      PGID: "1000"
 
 - name: Deploy tautulli update systemd service
   ansible.builtin.template:
