@@ -42,25 +42,15 @@
       - "{{ ray_media_dir }}:/media"
     env:
       PUID: >-
-        {% if install_plex %}
-          {% if plex_uid != '' %}
-            {{ plex_uid }}
-          {% elif ansible_facts.getent_passwd.plex %}
-            {{ ansible_facts.getent_passwd.plex[1] }}
-          {% endif %}
-        {% else %}
-          {{ ray_uid }}
-        {% endif %}
+        {{
+          ((plex_uid if plex_uid != '' else ansible_facts.getent_passwd.plex[1])
+            if install_plex else ray_uid) | int
+        }}
       PGID: >-
-        {% if install_plex %}
-          {% if plex_gid != '' %}
-            {{ plex_gid }}
-          {% elif ansible_facts.getent_passwd.plex %}
-            {{ ansible_facts.getent_passwd.plex[2] }}
-          {% endif %}
-        {% else %}
-          {{ ray_gid }}
-        {% endif %}
+        {{
+          ((plex_gid if plex_gid != '' else ansible_facts.getent_passwd.plex[2])
+            if install_plex else ray_gid) | int
+        }}
 
 - name: Deploy Ray nginx vhost
   ansible.builtin.include_tasks: deploy_nginx_vhost.yml
