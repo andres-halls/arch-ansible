@@ -13,3 +13,5 @@
     dest: "/etc/nginx/sites-enabled/{{ host_name }}.conf"
     state: link
     force: true
+  notify:
+    - restart nginx
