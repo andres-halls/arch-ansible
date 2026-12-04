@@ -44,12 +44,12 @@
       PUID: >-
         {{
           ((plex_uid if plex_uid != '' else ansible_facts.getent_passwd.plex[1])
-            if install_plex else ray_uid) | int
+            if install_plex else ray_uid) | trim
         }}
       PGID: >-
         {{
           ((plex_gid if plex_gid != '' else ansible_facts.getent_passwd.plex[2])
-            if install_plex else ray_gid) | int
+            if install_plex else ray_gid) | trim
         }}
 
 - name: Deploy Ray nginx vhost

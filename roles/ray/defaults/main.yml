@@ -5,8 +5,8 @@ ray_data_dir: "/srv/ray/data"
 ray_out_dir: "{{ [plex_media_dir, 'ray_out'] | path_join if install_plex else '/srv/ray/out' }}"
 ray_media_dir: "{{ plex_media_dir if install_plex else '/srv/ray/media' }}"
 ray_host_name: "ray"
-ray_uid: ""
-ray_gid: ""
+ray_uid: 1000
+ray_gid: 1000
 
 ray_nginx_proxy: true
 ray_nginx_ssl: true
