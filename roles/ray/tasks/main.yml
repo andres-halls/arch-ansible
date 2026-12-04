@@ -68,3 +68,25 @@
               include snippets/ip_auth_check.conf;
       {% endif %}
   when: ray_nginx_proxy
+
+- name: Deploy Ray update systemd service
+  ansible.builtin.template:
+    src: ray-update.service.j2
+    dest: /etc/systemd/system/ray-update.service
+  notify:
+    - reload systemd
+
+- name: Deploy Ray update systemd timer
+  ansible.builtin.copy:
+    src: ray-update.timer
+    dest: /etc/systemd/system/ray-update.timer
+  notify:
+    - reload systemd
+
+- ansible.builtin.meta: flush_handlers
+
+- name: Enable and start ray-update.timer
+  ansible.builtin.service:
+    name: ray-update.timer
+    enabled: true
+    state: started

@@ -57,25 +57,16 @@
     src: "torrent-done.sh.j2"
     dest: "{{ transmission_config_dir }}/torrent-done.sh"
     owner: >-
-      {% if install_plex %}
-        {% if plex_uid != '' %}
-          {{ plex_uid }}
-        {% elif ansible_facts.getent_passwd.plex %}
-          {{ ansible_facts.getent_passwd.plex[1] }}
-        {% endif %}
-      {% else %}
-        {{ transmission_uid }}
-      {% endif %}
+      {{
+        ((plex_uid if plex_uid != '' else ansible_facts.getent_passwd.plex[1])
+          if install_plex else transmission_uid) | trim
+      }}
     group: >-
-      {% if install_plex %}
-        {% if plex_gid != '' %}
-          {{ plex_gid }}
-        {% elif ansible_facts.getent_passwd.plex %}
-          {{ ansible_facts.getent_passwd.plex[2] }}
-        {% endif %}
-      {% else %}
-        {{ transmission_gid }}
-      {% endif %}
+      {{
+        ((plex_gid if plex_gid != '' else ansible_facts.getent_passwd.plex[2])
+          if install_plex else transmission_gid) | trim
+      }}
+    mode: "0755"
 
 - name: Enable torrent-done script
   ansible.builtin.lineinfile:

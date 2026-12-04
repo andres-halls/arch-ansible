@@ -1,6 +1,7 @@
 ---
 dependencies:
   - { role: docker }
+  - { role: systemd }
   - { role: nginx, when: ray_nginx_proxy }
   - { role: letsencrypt, when: ray_nginx_proxy and ray_nginx_ssl }
   - { role: plex, when: install_plex }
