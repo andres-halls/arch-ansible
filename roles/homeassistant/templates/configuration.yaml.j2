@@ -10,9 +10,6 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
-lovelace:
-  mode: storage
-
 {% if homeassistant_custom_config %}
 {{ homeassistant_custom_config }}
 {% endif %}
