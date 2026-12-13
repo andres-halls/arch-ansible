@@ -2,13 +2,12 @@
 
 [Unit]
 Description=Unsloth Studio
-After=network-online.target
-Wants=network-online.target
+After=network.target
+Wants=network.target
 StartLimitIntervalSec=60
 StartLimitBurst=3
 
 [Service]
-Type=simple
 User=unsloth
 Environment="PATH={{ unsloth_path }}"
 ExecStart=/usr/local/bin/start_unsloth_studio.sh
